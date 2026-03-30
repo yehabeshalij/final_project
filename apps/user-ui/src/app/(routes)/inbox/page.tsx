@@ -209,7 +209,7 @@ const ChatPage = () => {
                         <Image
                           src={
                             chat.seller?.avatar ||
-                            "https://ik.imagekit.io/shahriarbecodemy/avatar/6_t8b5y8t3U.png"
+                            "/images/default-avatar.png"
                           }
                           alt={chat.seller?.name}
                           width={36}
@@ -250,7 +250,7 @@ const ChatPage = () => {
                   <Image
                     src={
                       selectedChat.seller?.avatar ||
-                      "https://ik.imagekit.io/shahriarbecodemy/avatar/6_t8b5y8t3U.png"
+                      "/images/default-avatar.png"
                     }
                     alt={selectedChat.seller?.name}
                     width={40}

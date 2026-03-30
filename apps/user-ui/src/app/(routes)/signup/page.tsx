@@ -122,7 +122,7 @@ const Signup = () => {
       <div className="w-full flex justify-center">
         <div className="md:w-[480px] p-8 bg-white shadow rounded-lg">
           <h3 className="text-3xl font-semibold text-center mb-2">
-            Signup to Eshop
+            Signup to EFI Shop
           </h3>
           <p className="text-center text-gray-500 mb-4">
             Already have an account?{" "}
@@ -143,7 +143,7 @@ const Signup = () => {
               <label className="block text-gray-700 mb-1">Name</label>
               <input
                 type="text"
-                placeholder="shahriar"
+                placeholder="Your name"
                 className="w-full p-2 border border-gray-300 outline-0 !rounded mb-1"
                 {...register("name", {
                   required: "Name is required",
@@ -158,7 +158,7 @@ const Signup = () => {
               <label className="block text-gray-700 mb-1">Email</label>
               <input
                 type="email"
-                placeholder="support@becodemy.com"
+                placeholder="email@example.com"
                 className="w-full p-2 border border-gray-300 outline-0 !rounded mb-1"
                 {...register("email", {
                   required: "Email is required",

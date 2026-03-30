@@ -1,22 +1,11 @@
-# 🛒 Eshop – Multivendor eCommerce Platform (Microservices-Based)
+# 🛒 EFI Shop – Multivendor eCommerce Platform (Microservices-Based)
 
-> Built with ❤️ by **Becodemy**  
-> A scalable, modern eCommerce SaaS with seller dashboard, real-time analytics, and microservice architecture.
-
----
-
-## ⚠️ Legal Disclaimer
-
-This source code is **licensed for individual use only**.
-
-> 🚫 **Strictly Prohibited:**  
-> Sharing, reselling, publishing to GitHub/public repos, or redistributing this codebase in any form is a **violation of licensing terms**.
-
-We retain full rights under the **laws of the United Kingdom and Wales**. Legal actions will be taken in case of any misuse. We actively monitor license violations.
+> Built by **alex**  
+> A scalable, modern eCommerce platform for Ethiopia with TeleBirr payment integration, seller dashboard, real-time analytics, and microservice architecture.
 
 ---
 
-# 🚀 Eshop - Local Development Setup
+# 🚀 EFI Shop - Local Development Setup
 
 A simple guide to run the e-commerce platform locally on your machine.
 
@@ -92,10 +81,12 @@ SMTP_PORT=465
 SMTP_SERVICE=gmail
 SMTP_HOST=smtp.gmail.com
 
-# Stripe (Payments)
-STRIPE_SECRET_KEY="sk_test_..."
-STRIPE_WEBHOOK_SECRET="whsec_..."
-NEXT_PUBLIC_STRIPE_PUBLIC_KEY="pk_test_..."
+# TeleBirr (Payments)
+TELEBIRR_APP_ID="your-telebirr-app-id"
+TELEBIRR_APP_KEY="your-telebirr-app-key"
+TELEBIRR_SHORT_CODE="your-telebirr-short-code"
+SERVER_URL="http://localhost:8080"
+CLIENT_URL="http://localhost:3000"
 
 # ImageKit (Image CDN)
 IMAGEKIT_PUBLIC_KEY="public_..."
@@ -236,4 +227,4 @@ If you encounter issues:
 
 ---
 
-**Happy coding! 🚀** 
+**Happy coding! 🚀**    

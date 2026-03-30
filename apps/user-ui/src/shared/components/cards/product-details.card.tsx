@@ -206,11 +206,11 @@ const ProductDetailsCard = ({
             {/* Price Section */}
             <div className="mt-5 flex items-center gap-4">
               <h3 className="text-2xl font-semibold text-gray-900">
-                ${data?.sale_price}
+                ETB {data?.sale_price}
               </h3>
               {data?.regular_price && (
                 <h3 className="text-lg text-red-600 line-through">
-                  ${data.regular_price}
+                  ETB {data.regular_price}
                 </h3>
               )}
             </div>

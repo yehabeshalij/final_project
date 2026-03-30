@@ -83,18 +83,19 @@ model shops {
 }
 
 model sellers {
-  id           String    @id @default(auto()) @map("_id") @db.ObjectId
-  name         String
-  email        String    @unique
-  phone_number String
-  country      String
-  password     String
-  stripeId     String?
-  shop         shops?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  isDeleted    Boolean   @default(false)
-  deletedAt    DateTime?
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  name           String
+  email          String    @unique
+  phone_number   String
+  country        String
+  password       String
+  paymentMethod  String?   // telebirr, cbe, bank_transfer
+  paymentAccount String?   // phone number or bank account
+  shop           shops?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  isDeleted      Boolean   @default(false)
+  deletedAt      DateTime?
 }
 
 model site_config {

@@ -97,10 +97,10 @@ const ProductCard = ({
       <div className="mt-3 flex justify-between items-center px-2">
         <div className="flex items-center gap-2">
           <span className="text-lg font-bold text-gray-900">
-            ${product?.sale_price}
+            ETB {product?.sale_price}
           </span>
           <span className="text-sm line-through text-gray-400">
-            ${product?.regular_price}
+            ETB {product?.regular_price}
           </span>
         </div>
         <span className="text-green-500 text-sm font-medium">

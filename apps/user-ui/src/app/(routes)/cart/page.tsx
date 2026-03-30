@@ -209,10 +209,10 @@ const CartPage = () => {
                       {item?.id === discountedProductId ? (
                         <div className="flex flex-col items-center">
                           <span className="line-through text-gray-500 text-sm">
-                            ${item.sale_price.toFixed(2)}
+                            ETB {item.sale_price.toFixed(2)}
                           </span>{" "}
                           <span className="text-green-600 font-semibold">
-                            $
+                            ETB{" "}
                             {(
                               (item.sale_price * (100 - discountPercent)) /
                               100
@@ -223,7 +223,7 @@ const CartPage = () => {
                           </span>
                         </div>
                       ) : (
-                        <span>${item.sale_price.toFixed(2)}</span>
+                        <span>ETB {item.sale_price.toFixed(2)}</span>
                       )}
                     </td>
                     <td>
@@ -263,16 +263,16 @@ const CartPage = () => {
                     Discount ({discountPercent}%)
                   </span>
                   <span className="text-green-600">
-                    - ${discountAmount.toFixed(2)}
+                    - ETB {discountAmount.toFixed(2)}
                   </span>
                 </div>
               )}
 
               <div className="flex justify-between items-center text-[#010f1c] text-[20px] font-[550] pb-3">
                 <span className="font-jost">Subtotal</span>
-                <span>${(subtotal - discountAmount).toFixed(2)}</span>
-              </div>
-              <hr className="my-4 text-slate-200" />
+                              <span>ETB {(subtotal - discountAmount).toFixed(2)}</span>
+                            </div>
+                            <hr className="my-4 text-slate-200" />
 
               <div className="mb-4">
                 <h4 className="mb-[7px] font-[500] text-[15px]">
@@ -334,8 +334,8 @@ const CartPage = () => {
 
                 <div className="flex justify-between items-center text-[#010f1c] text-[20px] font-[550] pb-3">
                   <span className="font-jost">Total</span>
-                  <span>${(subtotal - discountAmount).toFixed(2)}</span>
-                </div>
+                                  <span>ETB {(subtotal - discountAmount).toFixed(2)}</span>
+                                </div>
 
                 <button
                   onClick={createPaymentSession}

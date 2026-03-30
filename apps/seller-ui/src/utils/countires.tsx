@@ -1,4 +1,5 @@
 export const countries = [
+    { code: "ET", name: "Ethiopia" },
     { code: "AU", name: "Australia" },
     { code: "AT", name: "Austria" },
     { code: "BE", name: "Belgium" },

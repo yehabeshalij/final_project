@@ -3,6 +3,6 @@ sudo certbot certonly --standalone \
   -d www.shondhane.com \
   -d sellers.shondhane.com \
   -d admin.shondhane.com \
-  --email support@becodemy.com \
+  --email support@efishop.com \
   --agree-tos \
   --non-interactive

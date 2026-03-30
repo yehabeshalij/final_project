@@ -21,9 +21,9 @@ const Footer = () => {
       <div className="w-[90%] lg:w-[80%] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
         {/* About Company */}
         <div>
-          <h2 className="text-2xl font-bold flex items-center gap-2"></h2>
+          <h2 className="text-2xl font-bold flex items-center gap-2">EFI Shop</h2>
           <p className="text-sm mt-3">
-            Perfect ecommerce platform to start your business from scratch
+            Your trusted Ethiopian online marketplace
           </p>
 
           {/* Social Icons */}
@@ -118,17 +118,17 @@ const Footer = () => {
         <div>
           <h4 className="text-lg font-semibold">Talk To Us</h4>
           <p className="text-sm mt-2">Got Questions? Call us</p>
-          <p className="text-xl font-bold text-black mt-1">+670 413 90 762</p>
+          <p className="text-xl font-bold text-black mt-1">+251 91 234 5678</p>
 
           <div className="mt-3 flex items-center gap-2">
             <Mail size={16} />
-            <span className="text-sm">support@eshop.com</span>
+            <span className="text-sm">support@efishop.com</span>
           </div>
           <div className="mt-2 flex items-center gap-2">
             <MapPin size={16} />
             <span className="text-sm">
-              79 Sleepy Hollow St. <br />
-              Jamaica, New York 1432
+              Bole Road, <br />
+              Addis Ababa, Ethiopia
             </span>
           </div>
         </div>
@@ -137,7 +137,7 @@ const Footer = () => {
       {/* Footer Bottom */}
       <div className="w-[90%] lg:w-[80%] mx-auto border-t border-gray-200 mt-10 pt-4 flex flex-col lg:flex-row items-center justify-between">
         <p className="text-sm">
-          © 2025 All Rights Reserved | Becodemy Private Ltd
+          © 2025 All Rights Reserved | EFI Shop by Alex
         </p>
 
         {/* Back to Top Button */}
