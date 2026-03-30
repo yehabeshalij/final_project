@@ -581,7 +581,9 @@ export const saveSellerPaymentInfo = async (
   next: NextFunction
 ) => {
   try {
-    const { sellerId, paymentMethod, paymentAccount } = req.body;
+    const { paymentMethod, paymentAccount } = req.body;
+    // Use authenticated seller ID if available, otherwise fall back to body (signup flow)
+    const sellerId = (req as any).seller?.id || req.body.sellerId;
 
     if (!sellerId) return next(new ValidationError("Seller ID is required!"));
     if (!paymentMethod || !paymentAccount) {

@@ -8,7 +8,7 @@ import axiosInstance from "apps/seller-ui/src/utils/axiosInstance";
 // Fetch seller payment info
 const fetchPaymentInfo = async () => {
   const res = await axiosInstance.get("/product/api/get-seller-payment-info");
-  return res?.data?.seller || null;
+  return res?.data?.paymentInfo || null;
 };
 
 const WithdrawMethod = () => {

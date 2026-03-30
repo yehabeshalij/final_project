@@ -42,7 +42,7 @@ router.post("/verify-forgot-password-user", verifyUserForgotPassword);
 router.post("/seller-registration", registerSeller);
 router.post("/verify-seller", verifySeller);
 router.post("/create-shop", createShop);
-router.post("/save-payment-info", isAuthenticated, isSeller, saveSellerPaymentInfo);
+router.post("/save-payment-info", saveSellerPaymentInfo);
 router.post("/login-seller", loginSeller);
 router.get("/logout-seller", isAuthenticated, isSeller, logOutSeller);
 router.post("/login-admin", loginAdmin);
