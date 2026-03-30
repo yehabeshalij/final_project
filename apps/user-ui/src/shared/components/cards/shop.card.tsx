@@ -25,7 +25,7 @@ const ShopCard: React.FC<ShopCardProps> = ({ shop }) => {
         <Image
           src={
             shop?.coverBanner ||
-            "https://ik.imagekit.io/shahriarbecodemy/cover/3_vC8riiU8W.png"
+            "/images/default-cover.png"
           }
           alt="Cover"
           fill

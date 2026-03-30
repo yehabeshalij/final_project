@@ -49,7 +49,7 @@ const OrdersTable = () => {
       {
         accessorKey: "total",
         header: "Total",
-        cell: ({ row }: any) => <span>${row.original.total}</span>,
+        cell: ({ row }: any) => <span>ETB {row.original.total}</span>,
       },
       {
         accessorKey: "status",

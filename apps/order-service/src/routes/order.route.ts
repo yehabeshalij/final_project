@@ -1,8 +1,9 @@
 import isAuthenticated from "@packages/middleware/isAuthenticated";
 import express, { Router } from "express";
 import {
-  createPaymentIntent,
+  initiateTeleBirrPayment,
   createPaymentSession,
+  createOrder,
   getAdminOrders,
   getOrderDetails,
   getSellerOrders,
@@ -15,8 +16,9 @@ import { isAdmin, isSeller } from "@packages/middleware/authorizeRoles";
 
 const router: Router = express.Router();
 
-router.post("/create-payment-intent", isAuthenticated, createPaymentIntent);
+router.post("/initiate-payment", isAuthenticated, initiateTeleBirrPayment);
 router.post("/create-payment-session", isAuthenticated, createPaymentSession);
+router.post("/create-order", isAuthenticated, createOrder);
 router.get(
   "/verifying-payment-session",
   isAuthenticated,

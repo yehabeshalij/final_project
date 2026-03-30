@@ -42,12 +42,12 @@ const COLORS = ["#4ade80", "#facc15", "#60a5fa"];
 
 // Orders data
 const orders = [
-  { id: "ORD-001", customer: "John Doe", amount: "$250", status: "Paid" },
-  { id: "ORD-002", customer: "Jane Smith", amount: "$180", status: "Pending" },
-  { id: "ORD-003", customer: "Alice Johnson", amount: "$340", status: "Paid" },
-  { id: "ORD-004", customer: "Bob Lee", amount: "$90", status: "Failed" },
-  { id: "ORD-005", customer: "Bob Lee", amount: "$90", status: "Failed" },
-  { id: "ORD-006", customer: "Bob Lee", amount: "$90", status: "Failed" },
+    { id: "ORD-001", customer: "John Doe", amount: "ETB 250", status: "Paid" },
+    { id: "ORD-002", customer: "Jane Smith", amount: "ETB 180", status: "Pending" },
+    { id: "ORD-003", customer: "Alice Johnson", amount: "ETB 340", status: "Paid" },
+    { id: "ORD-004", customer: "Bob Lee", amount: "ETB 90", status: "Failed" },
+    { id: "ORD-005", customer: "Bob Lee", amount: "ETB 90", status: "Failed" },
+    { id: "ORD-006", customer: "Bob Lee", amount: "ETB 90", status: "Failed" },
 ];
 
 // Orders table columns

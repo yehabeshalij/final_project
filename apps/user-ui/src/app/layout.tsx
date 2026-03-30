@@ -5,8 +5,8 @@ import Providers from "./providers";
 import Footer from "../shared/widgets/footer";
 
 export const metadata = {
-  title: "Eshop",
-  description: "Eshop",
+  title: "EFI Shop",
+  description: "EFI Shop - Your Trusted Ethiopian Online Marketplace",
 };
 
 const roboto = Roboto({

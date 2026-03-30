@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title>Order Confirmation - Eshop</title>
+    <title>Order Confirmation - EFI Shop</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <style>
@@ -98,22 +98,22 @@
         <div class="order-summary">
           <% cart.forEach(item => { %>
           <p>
-            🛒 <strong><%= item.title %></strong> — <%= item.quantity %> × $<%=
-            item.sale_price.toFixed(2) %>
+            🛒 <strong><%= item.title %></strong> — <%= item.quantity %>             × ETB <%=
+                        item.sale_price.toFixed(2) %>
           </p>
           <% }) %>
-          <p class="total">Total: $<%= totalAmount.toFixed(2) %></p>
+          <p class="total">Total: ETB <%= totalAmount.toFixed(2) %></p>
         </div>
 
         <a href="<%= trackingUrl %>" class="button">📦 Track Your Order</a>
 
         <p style="margin-top: 20px">
           If you have any questions, just reply to this email or contact us at
-          <a href="mailto:support@eshop.com">support@eshop.com</a>.
+          <a href="mailto:support@efishop.com">support@efishop.com</a>.
         </p>
       </div>
       <div class="footer">
-        &copy; <%= new Date().getFullYear() %> Eshop. All rights reserved.
+        &copy; <%= new Date().getFullYear() %> EFI Shop. All rights reserved.
       </div>
     </div>
   </body>

@@ -254,11 +254,11 @@ const ProductDetails = ({ productDetails }: { productDetails: any }) => {
 
           <div className="mt-3">
             <span className="text-3xl font-bold text-orange-500">
-              ${productDetails?.sale_price}
+              ETB {productDetails?.sale_price}
             </span>
             <div className="flex gap-2 pb-2 text-lg border-b border-b-slate-200">
               <span className="text-gray-400 line-through">
-                ${productDetails?.regular_price}
+                ETB {productDetails?.regular_price}
               </span>
               <span className="text-gray-500">-{discountPercentage}%</span>
             </div>

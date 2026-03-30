@@ -50,7 +50,7 @@ const Page = () => {
           </h1>
           <Input
             label="Email"
-            placeholder="support@becodemy.com"
+            placeholder="email@example.com"
             {...register("email", {
               required: "Email is required",
               pattern: {

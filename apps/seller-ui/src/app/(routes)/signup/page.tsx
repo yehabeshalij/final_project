@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import axios, { AxiosError } from "axios";
 import { countries } from "apps/seller-ui/src/utils/countires";
 import CreateShop from "apps/seller-ui/src/shared/modules/auth/create-shop";
-import StripeLogo from "apps/seller-ui/src/assets/svgs/stripe-logo";
+import TeleBirrLogo from "apps/seller-ui/src/assets/svgs/telebirr-logo";
 
 const Signup = () => {
   const [activeStep, setActiveStep] = useState(1);
@@ -106,18 +106,21 @@ const Signup = () => {
     }
   };
 
-  const connectStipe = async () => {
+  const [paymentMethod, setPaymentMethod] = useState("telebirr");
+  const [paymentAccount, setPaymentAccount] = useState("");
+
+  const savePaymentInfo = async () => {
     try {
       const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_SERVER_URI}/auth/api/create-stripe-link`,
-        { sellerId }
+        `${process.env.NEXT_PUBLIC_SERVER_URI}/auth/api/save-payment-info`,
+        { sellerId, paymentMethod, paymentAccount }
       );
 
-      if (response.data.url) {
-        window.location.href = response.data.url;
+      if (response.data.success) {
+        window.location.href = "/login";
       }
     } catch (error) {
-      console.error("Stripe Connection Error:", error);
+      console.error("Payment Setup Error:", error);
     }
   };
 
@@ -140,7 +143,7 @@ const Signup = () => {
                 ? "Create Account"
                 : step === 2
                 ? "Setup Shop"
-                : "Connect Bank"}
+                : "Payment Setup"}
             </span>
           </div>
         ))}
@@ -158,7 +161,7 @@ const Signup = () => {
                 <label className="block text-gray-700 mb-1">Name</label>
                 <input
                   type="text"
-                  placeholder="shahriar"
+                  placeholder="Your name"
                   className="w-full p-2 border border-gray-300 outline-0 !rounded mb-1"
                   {...register("name", {
                     required: "Name is required",
@@ -173,7 +176,7 @@ const Signup = () => {
                 <label className="block text-gray-700 mb-1">Email</label>
                 <input
                   type="email"
-                  placeholder="support@becodemy.com"
+                  placeholder="email@example.com"
                   className="w-full p-2 border border-gray-300 outline-0 !rounded mb-1"
                   {...register("email", {
                     required: "Email is required",
@@ -193,7 +196,7 @@ const Signup = () => {
                 <label className="block text-gray-700 mb-1">Phone Number</label>
                 <input
                   type="tel"
-                  placeholder="880178583****"
+                  placeholder="+251912345678"
                   className="w-full p-2 border border-gray-300 outline-0 rounded-[4px] mb-1"
                   {...register("phone_number", {
                     required: "Phone Number is required",
@@ -344,13 +347,45 @@ const Signup = () => {
         )}
         {activeStep === 3 && (
           <div className="text-center">
-            <h3 className="text-2xl font-semibold">Withdraw Method</h3>
-            <br />
+            <h3 className="text-2xl font-semibold mb-4">Payment Setup</h3>
+            <p className="text-sm text-gray-500 mb-4">
+              Set up your payment method to receive payments from customers
+            </p>
+
+            <label className="block text-gray-700 mb-1 text-left">Payment Method</label>
+            <select
+              className="w-full p-2 border border-gray-300 outline-0 rounded-[4px] mb-3 bg-white"
+              value={paymentMethod}
+              onChange={(e) => setPaymentMethod(e.target.value)}
+            >
+              <option value="telebirr">TeleBirr</option>
+              <option value="cbe">Commercial Bank of Ethiopia (CBE)</option>
+              <option value="bank_transfer">Other Bank Transfer</option>
+            </select>
+
+            <label className="block text-gray-700 mb-1 text-left">
+              {paymentMethod === "telebirr" ? "TeleBirr Phone Number" : "Bank Account Number"}
+            </label>
+            <input
+              type="text"
+              placeholder={paymentMethod === "telebirr" ? "+251912345678" : "Account number"}
+              className="w-full p-2 border border-gray-300 outline-0 rounded-[4px] mb-4"
+              value={paymentAccount}
+              onChange={(e) => setPaymentAccount(e.target.value)}
+            />
+
             <button
               className="w-full m-auto flex items-center justify-center gap-3 text-lg bg-[#334155] text-white py-2 rounded-lg"
-              onClick={connectStipe}
+              onClick={savePaymentInfo}
             >
-              Connect Stripe <StripeLogo />
+              Save Payment Info <TeleBirrLogo />
+            </button>
+
+            <button
+              className="w-full mt-3 text-sm text-blue-500 underline"
+              onClick={() => (window.location.href = "/login")}
+            >
+              Skip for now
             </button>
           </div>
         )}

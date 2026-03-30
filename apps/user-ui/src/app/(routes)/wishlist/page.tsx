@@ -84,7 +84,7 @@ const WishlistPage = () => {
                       <span>{item.title}</span>
                     </td>
                     <td className="px-6 text-lg">
-                      ${item?.sale_price.toFixed(2)}
+                      ETB {item?.sale_price.toFixed(2)}
                     </td>
                     <td>
                       <div className="flex justify-center items-center border border-gray-200 rounded-[20px] w-[90px] p-[2px]">

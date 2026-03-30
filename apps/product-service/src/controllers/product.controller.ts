@@ -6,11 +6,6 @@ import {
 import { imagekit } from "@packages/libs/imagekit";
 import prisma from "@packages/libs/prisma";
 import { NextFunction, Request, Response } from "express";
-import Stripe from "stripe";
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2022-11-15",
-});
 
 // get product categories
 export const getCategories = async (
@@ -410,8 +405,8 @@ export const restoreProduct = async (
   }
 };
 
-// get seller stripe information
-export const getStripeAccount = async (
+// get seller payment information
+export const getSellerPaymentInfo = async (
   req: any,
   res: Response,
   next: NextFunction
@@ -419,41 +414,20 @@ export const getStripeAccount = async (
   try {
     const sellerData = await prisma.sellers.findUnique({
       where: { id: req.seller.id },
-      select: { stripeId: true },
+      select: { paymentMethod: true, paymentAccount: true, name: true, country: true },
     });
 
-    if (!sellerData?.stripeId) {
-      return next(new ValidationError("No Stripe account linked!"));
+    if (!sellerData) {
+      return next(new ValidationError("Seller not found!"));
     }
-
-    // Fetch Stripe account details
-    const stripeAccount = await stripe.accounts.retrieve(sellerData.stripeId);
-
-    // Fetch last payout (if available)
-    const payouts = await stripe.payouts.list(
-      { limit: 1 },
-      { stripeAccount: stripeAccount.id }
-    );
-    const lastPayout = payouts?.data.length
-      ? new Date(payouts.data[0].created * 1000).toLocaleDateString()
-      : null;
 
     return res.status(200).json({
       success: true,
-      stripeAccount: {
-        id: stripeAccount.id,
-        email: stripeAccount.email || "Not available",
-        business_name:
-          stripeAccount.business_profile?.name ||
-          stripeAccount.individual?.first_name +
-            " " +
-            stripeAccount.individual?.last_name ||
-          "N/A",
-        country: stripeAccount.country || "Unknown",
-        payouts_enabled: stripeAccount.payouts_enabled,
-        charges_enabled: stripeAccount.charges_enabled,
-        last_payout: lastPayout || "No payouts yet",
-        dashboard_url: `https://connect.stripe.com/app/express_dashboard/${stripeAccount.id}`,
+      paymentInfo: {
+        name: sellerData.name,
+        country: sellerData.country,
+        paymentMethod: sellerData.paymentMethod || "Not set",
+        paymentAccount: sellerData.paymentAccount || "Not set",
       },
     });
   } catch (error) {

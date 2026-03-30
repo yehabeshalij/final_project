@@ -17,12 +17,7 @@ import {
 } from "@packages/error-handler";
 import jwt, { JsonWebTokenError } from "jsonwebtoken";
 import { setCookie } from "../utils/cookies/setCookie";
-import Stripe from "stripe";
 import { sendLog } from "@packages/utils/logs/send-logs";
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2022-11-15",
-});
 
 // Register a new user
 export const userRegistration = async (
@@ -579,16 +574,21 @@ export const createShop = async (
   }
 };
 
-// create stripe connect account link
-export const createStripeConnectLink = async (
+// save seller payment info (TeleBirr / CBE / bank details)
+export const saveSellerPaymentInfo = async (
   req: Request,
   res: Response,
   next: NextFunction
 ) => {
   try {
-    const { sellerId } = req.body;
+    const { paymentMethod, paymentAccount } = req.body;
+    // Use authenticated seller ID if available, otherwise fall back to body (signup flow)
+    const sellerId = (req as any).seller?.id || req.body.sellerId;
 
     if (!sellerId) return next(new ValidationError("Seller ID is required!"));
+    if (!paymentMethod || !paymentAccount) {
+      return next(new ValidationError("Payment method and account details are required!"));
+    }
 
     const seller = await prisma.sellers.findUnique({
       where: {
@@ -600,33 +600,20 @@ export const createStripeConnectLink = async (
       return next(new ValidationError("Seller is not available with this id!"));
     }
 
-    const account = await stripe.accounts.create({
-      type: "express",
-      email: seller?.email,
-      country: "GB",
-      capabilities: {
-        card_payments: { requested: true },
-        transfers: { requested: true },
-      },
-    });
-
     await prisma.sellers.update({
       where: {
         id: sellerId,
       },
       data: {
-        stripeId: account.id,
+        paymentMethod,
+        paymentAccount,
       },
     });
 
-    const accountLink = await stripe.accountLinks.create({
-      account: account.id,
-      refresh_url: `http://localhost:3000/success`,
-      return_url: `http://localhost:3000/success`,
-      type: "account_onboarding",
+    res.json({
+      success: true,
+      message: "Payment information saved successfully!",
     });
-
-    res.json({ url: accountLink.url });
   } catch (error) {
     return next(error);
   }

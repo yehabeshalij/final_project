@@ -1,22 +1,49 @@
 "use client";
 
-import React from "react";
-import { Banknote, Link, CheckCircle, Globe } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import React, { useState } from "react";
+import { Banknote, CheckCircle, Save } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import axiosInstance from "apps/seller-ui/src/utils/axiosInstance";
 
-// Fetch Stripe account details
-const fetchStripeAccount = async () => {
-  const res = await axiosInstance.get("/product/api/get-stripe-account");
-  return res?.data?.stripeAccount || null;
+// Fetch seller payment info
+const fetchPaymentInfo = async () => {
+  const res = await axiosInstance.get("/product/api/get-seller-payment-info");
+  return res?.data?.paymentInfo || null;
 };
 
 const WithdrawMethod = () => {
-  // Fetch connected Stripe account
-  const { data: stripeAccount, isLoading } = useQuery({
-    queryKey: ["stripe-account"],
-    queryFn: fetchStripeAccount,
-    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+  const queryClient = useQueryClient();
+  const [paymentMethod, setPaymentMethod] = useState("telebirr");
+  const [paymentAccount, setPaymentAccount] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  const { data: seller, isLoading } = useQuery({
+    queryKey: ["seller-payment-info"],
+    queryFn: fetchPaymentInfo,
+    staleTime: 1000 * 60 * 5,
+  });
+
+  React.useEffect(() => {
+    if (seller) {
+      if (seller.paymentMethod) setPaymentMethod(seller.paymentMethod);
+      if (seller.paymentAccount) setPaymentAccount(seller.paymentAccount);
+    }
+  }, [seller]);
+
+  const saveMutation = useMutation({
+    mutationFn: async () => {
+      const res = await axiosInstance.post("/auth/api/save-payment-info", {
+        sellerId: seller?.id,
+        paymentMethod,
+        paymentAccount,
+      });
+      return res.data;
+    },
+    onSuccess: () => {
+      setSaved(true);
+      queryClient.invalidateQueries({ queryKey: ["seller-payment-info"] });
+      setTimeout(() => setSaved(false), 3000);
+    },
   });
 
   return (
@@ -26,96 +53,69 @@ const WithdrawMethod = () => {
         <div className="flex items-center gap-3">
           <Banknote size={22} className="text-blue-400" />
           <div>
-            <h3 className="text-white font-semibold">Withdraw Method</h3>
+            <h3 className="text-white font-semibold">Payment Method</h3>
             <p className="text-gray-400 text-sm">
-              Manage your Stripe payout settings.
+              Manage your payment and withdrawal settings.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Connected Stripe Account */}
       <div className="px-4 rounded-lg">
         {isLoading ? (
           <p className="text-gray-400">Loading...</p>
-        ) : stripeAccount ? (
-          <div className="p-4 border border-gray-700 rounded-md space-y-4">
-            {/* Stripe Status */}
-            <div className="flex items-center gap-3">
-              <CheckCircle size={22} className="text-green-400" />
-              <div>
-                <p className="text-white font-semibold">Connected to Stripe</p>
-                <p className="text-gray-400 text-sm">{stripeAccount.email}</p>
-              </div>
-            </div>
-
-            {/* Stripe Account Details */}
-            <div className="grid grid-cols-2 gap-4 text-gray-300 text-sm">
-              <div>
-                <p className="text-gray-400">Business Name:</p>
-                <p className="text-white">
-                  {stripeAccount.business_name || "N/A"}
-                </p>
-              </div>
-              <div>
-                <p className="text-gray-400">Country:</p>
-                <p className="text-white">
-                  {stripeAccount.country || "Unknown"}
-                </p>
-              </div>
-              <div>
-                <p className="text-gray-400">Payouts Enabled:</p>
-                <p
-                  className={
-                    stripeAccount.payouts_enabled
-                      ? "text-green-400"
-                      : "text-red-400"
-                  }
-                >
-                  {stripeAccount.payouts_enabled ? "Yes" : "No"}
-                </p>
-              </div>
-              <div>
-                <p className="text-gray-400">Charges Enabled:</p>
-                <p
-                  className={
-                    stripeAccount.charges_enabled
-                      ? "text-green-400"
-                      : "text-red-400"
-                  }
-                >
-                  {stripeAccount.charges_enabled ? "Yes" : "No"}
-                </p>
-              </div>
-              <div>
-                <p className="text-gray-400">Last Payout:</p>
-                <p className="text-white">
-                  {stripeAccount.last_payout || "No payouts yet"}
-                </p>
-              </div>
-            </div>
-
-            {/* Actions */}
-            <div className="flex justify-between items-center">
-              <a
-                href={stripeAccount.dashboard_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-blue-400 hover:text-blue-300 flex items-center gap-2"
-              >
-                <Globe size={18} /> Open Stripe Dashboard
-              </a>
-            </div>
-          </div>
         ) : (
-          <div className="flex flex-col items-center space-y-4 border border-gray-700 p-4 rounded-md">
-            <p className="text-gray-400">No Stripe account connected.</p>
-            <a
-              href="/product/api/connect-stripe"
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
-            >
-              <Link size={18} /> Connect Stripe
-            </a>
+          <div className="p-4 border border-gray-700 rounded-md space-y-4">
+            {seller?.paymentMethod && (
+              <div className="flex items-center gap-3 mb-2">
+                <CheckCircle size={22} className="text-green-400" />
+                <div>
+                  <p className="text-white font-semibold">
+                    Current: {seller.paymentMethod === "telebirr" ? "TeleBirr" : seller.paymentMethod === "cbe" ? "CBE" : "Bank Transfer"}
+                  </p>
+                  <p className="text-gray-400 text-sm">{seller.paymentAccount}</p>
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-3">
+              <label className="block text-gray-400 text-sm">Payment Method</label>
+              <select
+                className="w-full p-2 bg-gray-800 border border-gray-600 rounded text-white"
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value)}
+              >
+                <option value="telebirr">TeleBirr</option>
+                <option value="cbe">Commercial Bank of Ethiopia (CBE)</option>
+                <option value="bank_transfer">Other Bank Transfer</option>
+              </select>
+
+              <label className="block text-gray-400 text-sm">
+                {paymentMethod === "telebirr" ? "TeleBirr Phone Number" : "Bank Account Number"}
+              </label>
+              <input
+                type="text"
+                placeholder={paymentMethod === "telebirr" ? "+251912345678" : "Account number"}
+                className="w-full p-2 bg-gray-800 border border-gray-600 rounded text-white"
+                value={paymentAccount}
+                onChange={(e) => setPaymentAccount(e.target.value)}
+              />
+
+              <button
+                onClick={() => saveMutation.mutate()}
+                disabled={saveMutation.isPending || !paymentAccount}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2 disabled:opacity-50"
+              >
+                <Save size={18} />
+                {saveMutation.isPending ? "Saving..." : "Save Payment Info"}
+              </button>
+
+              {saved && (
+                <p className="text-green-400 text-sm flex items-center gap-1">
+                  <CheckCircle size={14} /> Payment info saved successfully!
+                </p>
+              )}
+            </div>
           </div>
         )}
       </div>

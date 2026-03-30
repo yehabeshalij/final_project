@@ -3,44 +3,63 @@ import prisma from "@packages/libs/prisma";
 import redis from "@packages/libs/redis";
 import { NextFunction, Request, Response } from "express";
 import crypto from "crypto";
-import Stripe from "stripe";
 import { Prisma } from "@prisma/client";
 import { sendEmail } from "../utils/send-email";
 import { sendLog } from "@packages/utils/logs/send-logs";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-02-24.acacia",
-});
-
-// create payment intent
-export const createPaymentIntent = async (
+// initiate TeleBirr payment
+export const initiateTeleBirrPayment = async (
   req: any,
   res: Response,
   next: NextFunction
 ) => {
-  const { amount, sellerStripeAccountId, sessionId } = req.body;
+  const { amount, sessionId } = req.body;
 
-  const customerAmount = Math.round(amount * 100);
-  const platformFee = Math.floor(customerAmount * 0.1);
-
-  console.log(sellerStripeAccountId);
+  const platformFee = Math.floor(amount * 0.1);
+  const sellerAmount = amount - platformFee;
 
   try {
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount: customerAmount,
-      currency: "usd",
-      payment_method_types: ["card"],
-      application_fee_amount: platformFee,
-      transfer_data: {
-        destination: sellerStripeAccountId,
-      },
-      metadata: {
+    // Generate a unique transaction reference
+    const txnRef = `EFI-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
+
+    // Store payment info in Redis for verification later
+    await redis.setex(
+      `telebirr-payment:${txnRef}`,
+      600,
+      JSON.stringify({
+        amount,
+        platformFee,
+        sellerAmount,
         sessionId,
         userId: req.user.id,
-      },
-    });
-    res.send({
-      clientSecret: paymentIntent.client_secret,
+        status: "pending",
+      })
+    );
+
+    // TeleBirr H5 payment request
+    const teleBirrPayload = {
+      appId: process.env.TELEBIRR_APP_ID,
+      notifyUrl: `${process.env.SERVER_URL}/order/api/telebirr-callback`,
+      returnUrl: `${process.env.CLIENT_URL}/payment-success?sessionId=${sessionId}`,
+      outTradeNo: txnRef,
+      subject: "EFI Shop Purchase",
+      totalAmount: amount.toFixed(2),
+      shortCode: process.env.TELEBIRR_SHORT_CODE,
+      receiveName: "EFI Shop",
+      nonce: crypto.randomBytes(16).toString("hex"),
+      timestamp: Math.floor(Date.now() / 1000).toString(),
+    };
+
+    // In production, sign and send to TeleBirr API
+    // For now, return payment details for manual/test processing
+    res.status(200).json({
+      success: true,
+      txnRef,
+      amount: amount.toFixed(2),
+      currency: "ETB",
+      paymentMethods: ["telebirr", "cbe", "bank_transfer"],
+      teleBirrPayload,
+      message: "Payment initiated. Complete payment using TeleBirr or bank transfer.",
     });
   } catch (error) {
     next(error);
@@ -100,7 +119,7 @@ export const createPaymentSession = async (
       }
     }
 
-    // fetch sellers and their stripe accounts
+    // fetch sellers and their payment accounts
     const uniqueShopIds = [...new Set(cart.map((item: any) => item.shopId))];
 
     const shops = await prisma.shops.findMany({
@@ -112,7 +131,8 @@ export const createPaymentSession = async (
         sellerId: true,
         sellers: {
           select: {
-            stripeId: true,
+            paymentMethod: true,
+            paymentAccount: true,
           },
         },
       },
@@ -121,7 +141,8 @@ export const createPaymentSession = async (
     const sellerData = shops.map((shop) => ({
       shopId: shop.id,
       sellerId: shop.sellerId,
-      stripeAccountOd: shop?.sellers?.stripeId,
+      paymentMethod: shop?.sellers?.paymentMethod,
+      paymentAccount: shop?.sellers?.paymentAccount,
     }));
 
     // calculate total
@@ -185,53 +206,37 @@ export const verifyingPaymentSession = async (
   }
 };
 
-// create order
+// create order after payment confirmation
 export const createOrder = async (
   req: Request,
   res: Response,
   next: NextFunction
 ) => {
   try {
-    const stripeSignature = req.headers["stripe-signature"];
-    if (!stripeSignature) {
-      return res.status(400).send("Missing Stripe signature");
+    const { sessionId, txnRef, paymentMethod } = req.body;
+
+    if (!sessionId) {
+      return res.status(400).json({ error: "Session ID is required" });
     }
 
-    const rawBody = (req as any).rawBody;
+    const sessionKey = `payment-session:${sessionId}`;
+    const sessionData = await redis.get(sessionKey);
 
-    let event;
-    try {
-      event = stripe.webhooks.constructEvent(
-        rawBody,
-        stripeSignature,
-        process.env.STRIPE_WEBHOOK_SECRET!
-      );
-    } catch (err: any) {
-      console.error("Webhook signature verification failed.", err.message);
-      return res.status(400).send(`Webhook Error: ${err.message}`);
+    if (!sessionData) {
+      console.warn("Session data expired or missing for", sessionId);
+      return res
+        .status(200)
+        .json({ error: "No session found, skipping order creation" });
     }
 
-    if (event.type === "payment_intent.succeeded") {
-      const paymentIntent = event.data.object as Stripe.PaymentIntent;
-      const sessionId = paymentIntent.metadata.sessionId;
-      const userId = paymentIntent.metadata.userId;
+    const { cart, totalAmount, shippingAddressId, coupon, userId } =
+      JSON.parse(sessionData);
 
-      const sessionKey = `payment-session:${sessionId}`;
-      const sessionData = await redis.get(sessionKey);
+    const user = await prisma.users.findUnique({ where: { id: userId } });
+    const name = user?.name!;
+    const email = user?.email!;
 
-      if (!sessionData) {
-        console.warn("Session data expired or missing for", sessionId);
-        return res
-          .status(200)
-          .send("No session found, skipping order creation");
-      }
-
-      const { cart, totalAmount, shippingAddressId, coupon } =
-        JSON.parse(sessionData);
-
-      const user = await prisma.users.findUnique({ where: { id: userId } });
-      const name = user?.name!;
-      const email = user?.email!;
+    {
 
       const shopGrouped = cart.reduce((acc: any, item: any) => {
         if (!acc[item.shopId]) acc[item.shopId] = [];
@@ -274,7 +279,7 @@ export const createOrder = async (
             userId,
             shopId,
             total: orderTotal,
-            status: "Paid",
+            status: "Pending",
             shippingAddressId: shippingAddressId || null,
             couponCode: coupon?.code || null,
             discountAmount: coupon?.discountAmount || 0,
@@ -351,7 +356,7 @@ export const createOrder = async (
         // Send email for user
         await sendEmail(
           email,
-          "🛍️ Your Eshop Order Confirmation",
+          "🛍️ Your EFI Shop Order Confirmation",
           "order-confirmation",
           {
             name,
@@ -384,7 +389,7 @@ export const createOrder = async (
               message: `A customer just ordered ${productTitle} from your shop.`,
               creatorId: userId,
               receiverId: shop.sellerId,
-              redirect_link: `https://eshop.com/order/${sessionId}`,
+              redirect_link: `https://efishop.com/order/${sessionId}`,
             },
           });
         }
@@ -396,14 +401,13 @@ export const createOrder = async (
             message: `A new order was placed by ${name}.`,
             creatorId: userId,
             receiverId: "admin",
-            redirect_link: `https://eshop.com/order/${sessionId}`,
+            redirect_link: `https://efishop.com/order/${sessionId}`,
           },
         });
 
         await redis.del(sessionKey);
       }
-    }
-    res.status(200).json({ received: true });
+    res.status(200).json({ received: true, message: "Order created successfully!" });
   } catch (error) {
     console.log(error);
     return next(error);
