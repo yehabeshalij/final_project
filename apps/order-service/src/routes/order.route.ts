@@ -3,6 +3,7 @@ import express, { Router } from "express";
 import {
   initiateTeleBirrPayment,
   createPaymentSession,
+  createOrder,
   getAdminOrders,
   getOrderDetails,
   getSellerOrders,
@@ -17,6 +18,7 @@ const router: Router = express.Router();
 
 router.post("/initiate-payment", isAuthenticated, initiateTeleBirrPayment);
 router.post("/create-payment-session", isAuthenticated, createPaymentSession);
+router.post("/create-order", isAuthenticated, createOrder);
 router.get(
   "/verifying-payment-session",
   isAuthenticated,

@@ -279,7 +279,7 @@ export const createOrder = async (
             userId,
             shopId,
             total: orderTotal,
-            status: "Paid",
+            status: "Pending",
             shippingAddressId: shippingAddressId || null,
             couponCode: coupon?.code || null,
             discountAmount: coupon?.discountAmount || 0,

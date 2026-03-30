@@ -98,11 +98,11 @@
         <div class="order-summary">
           <% cart.forEach(item => { %>
           <p>
-            🛒 <strong><%= item.title %></strong> — <%= item.quantity %> × $<%=
-            item.sale_price.toFixed(2) %>
+            🛒 <strong><%= item.title %></strong> — <%= item.quantity %>             × ETB <%=
+                        item.sale_price.toFixed(2) %>
           </p>
           <% }) %>
-          <p class="total">Total: $<%= totalAmount.toFixed(2) %></p>
+          <p class="total">Total: ETB <%= totalAmount.toFixed(2) %></p>
         </div>
 
         <a href="<%= trackingUrl %>" class="button">📦 Track Your Order</a>
